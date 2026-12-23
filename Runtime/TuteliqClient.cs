@@ -139,7 +139,11 @@ namespace Tuteliq
 
             var context = new Dictionary<string, object>();
             if (input.ChildAge.HasValue) context["child_age"] = input.ChildAge.Value;
+            if (input.ChildAgeSource.HasValue) context["child_age_source"] = input.ChildAgeSource.Value.ToApiString();
             if (input.ParticipantAge.HasValue) context["participant_age"] = input.ParticipantAge.Value;
+            if (input.ParticipantAgeSource.HasValue) context["participant_age_source"] = input.ParticipantAgeSource.Value.ToApiString();
+            if (input.FirstContact?.Time is DateTimeOffset firstContactAt) context["first_contact_at"] = Instant(firstContactAt);
+            if (input.FirstContact?.Seconds is double elapsed) context["first_contact_elapsed_seconds"] = elapsed;
             if (input.Context != null)
             {
                 foreach (var kvp in ContextToDict(input.Context))
@@ -165,8 +169,14 @@ namespace Tuteliq
                 { "text", msg.Content }
             };
             if (msg.SenderAge.HasValue) dict["sender_age"] = msg.SenderAge.Value;
+            if (msg.SenderAgeSource.HasValue) dict["sender_age_source"] = msg.SenderAgeSource.Value.ToApiString();
+            if (msg.Timestamp.HasValue) dict["timestamp"] = Instant(msg.Timestamp.Value);
             return dict;
         }
+
+        /// <summary>A date and time with its offset, as the API reads one: 2026-12-22T11:00:00+01:00.</summary>
+        private static string Instant(DateTimeOffset value) =>
+            value.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture);
 
         /// <summary>
         /// Detect unsafe content.

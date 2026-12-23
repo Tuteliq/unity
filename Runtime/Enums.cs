@@ -67,6 +67,20 @@ namespace Tuteliq
     }
 
     /// <summary>
+    /// How a declared age is known. Only an age of 18 or more that is verified, or sent with no
+    /// source, is taken as showing that the person is an adult. An estimated, self-declared or
+    /// unknown age of 18 or more is not: the conversation is analysed as if that age had not been
+    /// sent. An age under 18 is always used. Send a source only with the age it describes.
+    /// </summary>
+    public enum AgeSource
+    {
+        Verified,
+        Estimated,
+        SelfDeclared,
+        Unknown
+    }
+
+    /// <summary>
     /// Supported analysis languages (ISO 639-1 codes).
     /// </summary>
     public enum Language
@@ -294,6 +308,7 @@ namespace Tuteliq
         public static string ToApiString(this RedactionMode mode) => ToSnakeCase(mode.ToString());
         public static string ToApiString(this ImageMatchCheck check) => ToSnakeCase(check.ToString());
         public static string ToApiString(this IncidentTrendBucket bucket) => ToSnakeCase(bucket.ToString());
+        public static string ToApiString(this AgeSource source) => ToSnakeCase(source.ToString());
 
         public static VerificationSessionStatus ParseVerificationSessionStatus(string value)
         {
