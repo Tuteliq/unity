@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 ### Added
 - `GetActionPlanInput.Country` (ISO 3166-1 alpha-2, e.g. `"SE"`), so the plan names that country's helplines and emergency number. It defaults to the account's country.
 - `ActionPlanResult.GeneralGuidance`: true when the plan is general guidance for any harm, given because a plan tailored to the situation could not be written.
+- `AgeSource` (`verified`, `estimated`, `self_declared`, `unknown`): how a declared age is known, as `DetectGroomingInput.ChildAgeSource` and `ParticipantAgeSource` and `GroomingMessage.SenderAgeSource`.
+- `FirstContact`: when the participants first made contact, as a date and time (`first_contact_at`) or the seconds since (`first_contact_elapsed_seconds`), with `GroomingMessage.Timestamp`.
 
 ## [2.5.1] - 2026-11-17
 

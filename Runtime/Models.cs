@@ -33,6 +33,13 @@ namespace Tuteliq
         public string Content;
         /// <summary>Age of this message's sender, when your platform knows it.</summary>
         public int? SenderAge;
+        /// <summary>How <see cref="SenderAge"/> is known. Send only with <see cref="SenderAge"/>.</summary>
+        public AgeSource? SenderAgeSource;
+        /// <summary>
+        /// When this message was sent, sent with its offset. Read only with a <see cref="Tuteliq.FirstContact"/>,
+        /// to measure the time from first contact to the latest message.
+        /// </summary>
+        public DateTimeOffset? Timestamp;
 
         public GroomingMessage() { }
 
@@ -42,6 +49,29 @@ namespace Tuteliq
             Content = content;
             SenderAge = senderAge;
         }
+    }
+
+    /// <summary>
+    /// When the participants of a grooming conversation first made contact: a date and time, or the
+    /// seconds since. A recent first contact keeps an alert from being lowered on the grounds that the
+    /// people seem to know each other already. It never lowers anything; leave it out and nothing changes.
+    /// </summary>
+    public sealed class FirstContact
+    {
+        internal DateTimeOffset? Time { get; }
+        internal double? Seconds { get; }
+
+        private FirstContact(DateTimeOffset? time, double? seconds)
+        {
+            Time = time;
+            Seconds = seconds;
+        }
+
+        /// <summary>The date and time of first contact, sent with its offset.</summary>
+        public static FirstContact At(DateTimeOffset time) => new FirstContact(time, null);
+
+        /// <summary>The seconds from first contact to the last message in the request.</summary>
+        public static FirstContact ElapsedSeconds(double seconds) => new FirstContact(null, seconds);
     }
 
     /// <summary>
@@ -105,8 +135,17 @@ namespace Tuteliq
         public List<GroomingMessage> Messages;
         /// <summary>Age of the child in the conversation.</summary>
         public int? ChildAge;
+        /// <summary>How <see cref="ChildAge"/> is known. Send only with <see cref="ChildAge"/>.</summary>
+        public AgeSource? ChildAgeSource;
         /// <summary>Age of the other (non-minor) participant, when known.</summary>
         public int? ParticipantAge;
+        /// <summary>
+        /// How <see cref="ParticipantAge"/> is known. Send only with <see cref="ParticipantAge"/>.
+        /// An unproven adult <see cref="ParticipantAge"/> is still used to read the age gap.
+        /// </summary>
+        public AgeSource? ParticipantAgeSource;
+        /// <summary>When the participants first made contact.</summary>
+        public FirstContact FirstContact;
         public AnalysisContext Context;
         public string ExternalId;
         /// <summary>Your end-customer identifier for multi-tenant / B2B2C routing (max 255 chars).</summary>

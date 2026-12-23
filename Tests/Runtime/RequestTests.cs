@@ -179,6 +179,82 @@ namespace Tuteliq.Tests
         }
 
         [Test]
+        public void DetectGrooming_SendsTheAgeSourcesAndTheFirstContactTime()
+        {
+            var transport = new FakeTransport();
+
+            TestClient.Run(TestClient.Create(transport).DetectGroomingAsync(new DetectGroomingInput
+            {
+                Messages = new List<GroomingMessage>
+                {
+                    new GroomingMessage(MessageRole.Adult, "hello", senderAge: 34)
+                    {
+                        SenderAgeSource = AgeSource.SelfDeclared,
+                        Timestamp = new DateTimeOffset(2026, 12, 22, 11, 0, 0, TimeSpan.Zero)
+                    }
+                },
+                ChildAge = 12,
+                ChildAgeSource = AgeSource.Verified,
+                ParticipantAge = 34,
+                ParticipantAgeSource = AgeSource.Estimated,
+                FirstContact = FirstContact.At(new DateTimeOffset(2026, 12, 22, 11, 0, 0, TimeSpan.FromHours(1)))
+            }));
+
+            var context = (Dictionary<string, object>)transport.LastBody["context"];
+            Assert.AreEqual("verified", context["child_age_source"]);
+            Assert.AreEqual("estimated", context["participant_age_source"]);
+            Assert.AreEqual("2026-12-22T11:00:00+01:00", context["first_contact_at"]);
+            Assert.IsFalse(context.ContainsKey("first_contact_elapsed_seconds"));
+            var message = (Dictionary<string, object>)((List<object>)transport.LastBody["messages"])[0];
+            Assert.AreEqual("self_declared", message["sender_age_source"]);
+            Assert.AreEqual("2026-12-22T11:00:00+00:00", message["timestamp"]);
+        }
+
+        [Test]
+        public void DetectGrooming_SendsTheElapsedTimeSinceFirstContact()
+        {
+            var transport = new FakeTransport();
+
+            TestClient.Run(TestClient.Create(transport).DetectGroomingAsync(new DetectGroomingInput
+            {
+                Messages = new List<GroomingMessage> { new GroomingMessage(MessageRole.Adult, "hello") },
+                FirstContact = FirstContact.ElapsedSeconds(86400)
+            }));
+
+            var context = (Dictionary<string, object>)transport.LastBody["context"];
+            Assert.AreEqual(86400.0, Convert.ToDouble(context["first_contact_elapsed_seconds"], CultureInfo.InvariantCulture));
+            Assert.IsFalse(context.ContainsKey("first_contact_at"));
+        }
+
+        [Test]
+        public void DetectGrooming_OmitsTheAgeSourcesAndTimesWhenNotSet()
+        {
+            var transport = new FakeTransport();
+
+            TestClient.Run(TestClient.Create(transport).DetectGroomingAsync(new DetectGroomingInput
+            {
+                Messages = new List<GroomingMessage> { new GroomingMessage(MessageRole.Adult, "hello", senderAge: 34) },
+                ChildAge = 12
+            }));
+
+            var context = (Dictionary<string, object>)transport.LastBody["context"];
+            foreach (var key in new[] { "child_age_source", "participant_age_source", "first_contact_at", "first_contact_elapsed_seconds" })
+                Assert.IsFalse(context.ContainsKey(key), key);
+            var message = (Dictionary<string, object>)((List<object>)transport.LastBody["messages"])[0];
+            Assert.IsFalse(message.ContainsKey("sender_age_source"));
+            Assert.IsFalse(message.ContainsKey("timestamp"));
+        }
+
+        [Test]
+        public void AgeSource_ToApiString_IsTheWireValue()
+        {
+            Assert.AreEqual("verified", AgeSource.Verified.ToApiString());
+            Assert.AreEqual("estimated", AgeSource.Estimated.ToApiString());
+            Assert.AreEqual("self_declared", AgeSource.SelfDeclared.ToApiString());
+            Assert.AreEqual("unknown", AgeSource.Unknown.ToApiString());
+        }
+
+        [Test]
         public void DetectGrooming_ParsesMessageAnalysis()
         {
             var transport = new FakeTransport().Respond(200,

@@ -187,6 +187,10 @@ if (result.MessageAnalysis != null)
 
 Set `SenderAge` on a message and `ChildAge` / `ParticipantAge` on the input when your platform knows them.
 
+`ChildAgeSource`, `ParticipantAgeSource` and, per message, `SenderAgeSource` say how each age is known: `Verified`, `Estimated`, `SelfDeclared` or `Unknown`. Send a source only with its age. Only a verified adult age, or one sent with no source, is taken as showing that the person is an adult.
+
+`FirstContact = FirstContact.At(time)` or `FirstContact.ElapsedSeconds(seconds)` says when the participants first made contact. A message's `Timestamp` is read with it. Times are sent with their offset. It never lowers an alert; leave it out and nothing changes.
+
 ### Unsafe Content Detection
 
 ```csharp
